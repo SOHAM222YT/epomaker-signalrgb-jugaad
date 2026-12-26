@@ -18,4 +18,21 @@ The HE108 ignored every live per-key command tested on firmware 0x0504, so all i
 
 If the HE60's or HE108's lights fight with SignalRGB, close the EPOMAKER Driver and its background service (`iot_manager_rs.exe`).
 
-The code has funny Hinglish comments. Chai ke saath padhein.
+## Bonus: 12-hour clock for the AULA F75 Max
+
+The F75 Max screen only has a 24-hour clock. This script sends it 12-hour time instead, so 15:00 shows as 3:00. There is no AM/PM.
+
+You need Windows, Python 3 and the USB-C cable (USB ID `0C45:800A`). It doesn't use SignalRGB.
+
+```
+python F75_Max_12h_Clock/f75max_clock12.py          # keep it on 12-hour time, Ctrl+C to stop
+python F75_Max_12h_Clock/f75max_clock12.py --once   # set it once
+```
+
+Keep it running, because the keyboard goes past 12 to 13:00 by itself until the next hourly sync. The time and date come from your PC.
+
+Protocol details from [c0deJedi/aula-f75](https://github.com/c0deJedi/aula-f75) and [VitalyArt/Aula-F75-Max-Driver](https://github.com/VitalyArt/Aula-F75-Max-Driver).
+
+---
+
+The plugin code has funny Hinglish comments. Chai ke saath padhein.
