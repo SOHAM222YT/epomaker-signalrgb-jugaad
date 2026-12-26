@@ -91,7 +91,7 @@ These tools don't flash firmware. The plugins only send live lighting commands a
 
 ## Licence
 
-[MIT](LICENSE). Use it, change it, share it, just keep the copyright notice. The HE60 product photo inside its plugin belongs to Epomaker and isn't covered by the licence.
+[MIT](LICENSE). Use it, change it, share it, just keep the copyright notice. The product photos inside the three plugins belong to Epomaker and aren't covered by the licence.
 
 <div align="center">
 
