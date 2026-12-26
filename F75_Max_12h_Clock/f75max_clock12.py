@@ -5,6 +5,7 @@
   python f75max_clock12.py --selftest  check the logic without a keyboard
 
 The firmware only has a 24-hour clock, so this sends 3:00 when it is 15:00 and corrects it every hour.
+Quit SignalRGB first: it controls the F75 Max lights over the same channel and blocks the clock.
 Protocol from github.com/c0deJedi/aula-f75 and VitalyArt/Aula-F75-Max-Driver (MIT).
 """
 import ctypes as C
@@ -16,6 +17,7 @@ from ctypes import wintypes as W
 # Aadhaar card: isi number se F75 Max ko bheed mein pehchaante hain.
 DEVICE = "vid_0c45&pid_800a"
 COMMAND_PAGE = 0xFF13
+last_error = None
 POLL_SECONDS = 5  # Har 5 second mein jhaank lo, bilkul padosi aunty jaise.
 
 
@@ -106,19 +108,33 @@ def open_keyboard():
 
 
 def exchange(handle, packet, ack=True):
-    time.sleep(0.035)  # Keyboard ko har step se pehle 35 ms ka chai break chahiye.
+    time.sleep(0.05)  # Keyboard ko har step se pehle chhota sa chai break chahiye.
     if not hid.HidD_SetFeature(handle, (C.c_ubyte * 65)(0, *packet), 65):
         raise OSError(f"sending failed (Windows error {C.get_last_error()})")
-    time.sleep(0.035)
     reply = (C.c_ubyte * 65)()
-    if not hid.HidD_GetFeature(handle, reply, 65):
-        raise OSError(f"no reply (Windows error {C.get_last_error()})")
-    if ack and reply[4] != 0x01:
-        raise OSError(f"keyboard rejected command {packet[1]:02x}")
+    for _ in range(6):  # "Ho gaya kya? Ab ho gaya kya?" Chhe baar poochenge, phir naraz.
+        time.sleep(0.05)
+        if not hid.HidD_GetFeature(handle, reply, 65):
+            raise OSError(f"no reply (Windows error {C.get_last_error()})")
+        if not ack or bytes(reply[1:3]) == bytes(packet[:2]) and reply[4] == 0x01:
+            return
+    raise OSError(f"keyboard rejected command {packet[1]:02x}")
+
+
+def busy(handle):
+    # Phone engaged hai kya? SignalRGB lagataar baat karta hai, beech mein mat tapko.
+    seen, reply = set(), (C.c_ubyte * 65)()
+    for _ in range(30):
+        if hid.HidD_GetFeature(handle, reply, 65):
+            seen.add(bytes(reply))
+        time.sleep(0.02)
+    return len(seen) > 1
 
 
 def sync(handle):
     # Chaar step: namaste, kaam batao, time do, dhanyavaad.
+    if busy(handle):
+        raise OSError("another program is using the keyboard. Quit SignalRGB (tray icon > Quit) and it will work")
     exchange(handle, command(0x18))
     exchange(handle, command(0x28, b8=0x01))
     now = datetime.datetime.now()
@@ -137,7 +153,10 @@ def try_sync():
         sync(handle)
         return True
     except OSError as error:
-        print(f"Sync failed: {error}", flush=True)
+        global last_error
+        if str(error) != last_error:  # Ek hi rona baar baar nahi.
+            print(f"Waiting: {error}", flush=True)
+        last_error = str(error)
         return False
     finally:
         kernel32.CloseHandle(handle)

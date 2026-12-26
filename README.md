@@ -21,7 +21,7 @@
 | **HE60** | `39AB:9016` | Live per-key RGB | Works on the real keyboard |
 | **HE108** | `3151:5030` | One live colour for all keys, plus one for the side lights | Works on the real keyboard |
 | **Alice40** | `36B0:3128` | Live left-to-right gradient, or one colour | New, feedback welcome |
-| **AULA F75 Max** | `0C45:800A` | 12-hour clock script, no SignalRGB needed | Keyboard accepts it, afternoon display not confirmed yet |
+| **AULA F75 Max** | `0C45:800A` | 12-hour clock script, no SignalRGB needed | 12-hour display seen on the real screen. Needs SignalRGB closed |
 
 *The GIFs below are illustrations, not recordings.*
 
@@ -61,7 +61,11 @@ The screen only understands 24-hour time, so the script politely lies to it. The
 
 ## Use the F75 Max clock
 
-You need Windows, Python 3 and the USB-C cable. Run these from the repo folder:
+You need Windows, Python 3 and the USB-C cable.
+
+**Quit SignalRGB first** (tray icon > Quit), and close the AULA driver. SignalRGB controls the F75 Max lights over the same channel as the clock, so the two can't share. If the script finds the keyboard busy, it waits instead of interrupting.
+
+Run these from the repo folder:
 
 ```
 python F75_Max_12h_Clock/f75max_clock12.py          # keep 12-hour time, Ctrl+C to stop
@@ -76,6 +80,7 @@ Leave it running for the best result. The keyboard still counts in 24-hour time 
 |---|---|
 | Keyboard isn't in SignalRGB | Check the cable and the plugin folder, then fully restart SignalRGB |
 | HE60 or HE108 lights flicker or fight | Close the EPOMAKER Driver and end `iot_manager_rs.exe` in Task Manager |
+| F75 Max script says "another program is using the keyboard" | Quit SignalRGB and leave the script running, it will set the clock by itself |
 | Everything on the HE108 is one colour | Working as intended. Sorry. |
 | Code comments make no sense | They're in Hinglish. Chai helps. |
 
