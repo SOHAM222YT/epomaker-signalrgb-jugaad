@@ -89,6 +89,10 @@ These tools don't flash firmware. The plugins only send live lighting commands a
 - [c0deJedi/aula-f75](https://github.com/c0deJedi/aula-f75) and [VitalyArt/Aula-F75-Max-Driver](https://github.com/VitalyArt/Aula-F75-Max-Driver), for working out how the F75 Max clock is set.
 - [SignalRGB](https://signalrgb.com), for supporting custom plugins.
 
+## Licence
+
+[MIT](LICENSE). Use it, change it, share it, just keep the copyright notice. The HE60 product photo inside its plugin belongs to Epomaker and isn't covered by the licence.
+
 <div align="center">
 
 Epomaker, AULA and SignalRGB names belong to their owners. Thanking them here doesn't mean they endorse this.
