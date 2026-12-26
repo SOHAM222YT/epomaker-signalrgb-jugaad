@@ -1,21 +1,12 @@
 /* Unofficial plugin for Epomaker HE108 for SignalRGB by Techwalatalks. Thanks to Epomaker. */
 /*
- * EPOMAKER HE108 — SignalRGB live sync (keycaps + side lights)
- * VID/PID 0x3151 / 0x5030 (USB cable), HID interface 2, usage page 0xFFFF / usage 0x0002.
- * Every command is a 64-byte SET_FEATURE with report ID 0 (sent here as 65 bytes: [0x00, ...64]).
- *
- * Protocol facts this plugin relies on:
- *   0x07 SET_LEDPARAM  [07 mode speed bright option R G B ck8]   keycap lighting mode. Mode 21 (0x15) = "LightScreenColor".
- *   0x87 GET_LEDPARAM  reply [87 mode speed bright option R G B]  read back the keycap mode (restored on exit).
- *   0x0E SET_WINDOS    [0E R G B 00 00 00 ck7]                    live keycap colour while mode 21 is active. Volatile, no
- *                       flash write. The firmware applies ONE colour to every keycap (bytes after the checksum are ignored).
- *   0x08 SET_SLEDPARAM [08 01 00 04 07 R G B ck8]                 side-light colour (unchanged from the working plugin).
- *   ck7 = 0xFF - (sum of bytes 0..6), ck8 = 0xFF - (sum of bytes 0..7), both & 0xFF, as in the vendor driver's encodeCmd.
- *
- * Not used, on purpose:
- *   0x0F (vendor "sendSyncColor" per-key stream): ignored by firmware 0x0504 in physical tests, and the keyboard reports
- *        "light sync unsupported" (0x8F reply byte 11 = 0).
- *   0x0C (custom picture): writes the keyboard's flash; not suitable for animation.
+ * HE108 ka khufiya khaata (chai pe charcha edition):
+ *   0x07 = light ka mode badlo. Mode 21 matlab "jo SignalRGB bole, wahi sahi".
+ *   0x87 = keyboard se poocho "abhi kaunsi light chal rahi hai?"
+ *   0x0E = saari keys ko ek live rang do. Memory mein kuch save nahi hota, tension free.
+ *   0x08 = side lights ka alag rang. Inka alag hi swag hai.
+ *   0x0F = per-key wala sapna. Firmware 0x0504 bola "beta, tumse na ho payega".
+ *   0x0C = photo save karta hai. Live effect mein haath mat lagana, memory ghis jayegi!
  */
 export function Name()       { return "EPOMAKER HE108"; }
 export function Publisher()  { return "techwalatalks"; }
@@ -28,8 +19,8 @@ export function Validate(endpoint) {
     return endpoint.interface === 2 && endpoint.usage_page === 0xFFFF && endpoint.usage === 0x0002;
 }
 
-// Canvas layout kept identical to the earlier plugins: 21 x 6 key grid in the keyboard's column-major slot order
-// (slot = col * 6 + row, confirmed by the 0x0C picture captures), unused slots skipped, side strips on row 6.
+// Colony ka naksha: 21 column, 6 row. Ghar number = col * 6 + row, seedha ginte jao.
+// Khaali plot chhod do, aur side strips ko row 6 mein sabse neeche bitha do.
 // Joint family: 108 keys ek hi chhat ke neeche. Numpad wale chacha bhi saath mein.
 const ROWS = 6, COLS = 21, SLOTS = ROWS * COLS;
 const UNUSED_SLOTS = new Set([10, 23, 29, 35, 47, 53, 75, 76, 94, 117, 118, 119, 120, 121, 122, 123, 124, 125]);
@@ -69,22 +60,22 @@ export function ControllableParameters() {
 
 // Mode 21 = ghar ka ek hi TV. Sabko same channel dekhna padega.
 const MODE_SCREEN_COLOR = 0x15;
-const KEYCAP_INTERVAL_MS = 30;        // ~30 Hz at SignalRGB's 60 fps render; one 64-byte report per update
-const KEYCAP_KEEPALIVE_MS = 2000;     // resend an unchanged colour this often (mode 21 holds colours, this is only a safety net)
-const KEYCAP_DELTA_THRESHOLD = 3;     // sum of |dR|+|dG|+|dB| below this counts as unchanged
-const MODE_SETTLE_MS = 150;           // keyboard raises a short busy event after 0x07; wait before the first 0x0E
-const ENTER_RETRY_MS = 2000;          // if selecting mode 21 fails, wait this long before trying again
-const SIDE_INTERVAL_MS = 500;         // side-light pacing unchanged from the working plugin
+const KEYCAP_INTERVAL_MS = 30;        // Har 30 ms mein naya rang. Mummy ke taane se bhi fast.
+const KEYCAP_KEEPALIVE_MS = 2000;     // Rang same hai? Phir bhi 2 second mein yaad dila do, bhulakkad hai.
+const KEYCAP_DELTA_THRESHOLD = 3;     // Itna chhota farak toh padosi ko bhi nahi dikhega, chhodo.
+const MODE_SETTLE_MS = 150;           // Mode badla hai, 150 ms saans lene do bechare ko.
+const ENTER_RETRY_MS = 2000;          // Nahi maana? 2 second baad phir manao.
+const SIDE_INTERVAL_MS = 500;         // Side lights aaram se chalti hain, sarkari daftar speed.
 const SIDE_DELTA_THRESHOLD = 6;
 const LOG_INTERVAL_MS = 5000;
 
 let lastSideRgb = null, lastSideSentAt = 0;
 let liveActive = false, liveReadyAt = 0, lastKeyRgb = null, lastKeySentAt = 0, nextEnterAt = 0;
-let savedMode = null;                 // bytes 1..7 of the 0x87 reply taken before switching to mode 21
+let savedMode = null;                 // Purani light ka address, wapas chhodne ke liye.
 let lastLogAt = {}, suppressed = {};
 
 function log(msg) { try { device.log(`[HE108] ${msg}`, { toFile: true }); } catch (_) {} }
-function logLimited(key, msg) {      // at most one line per key every LOG_INTERVAL_MS, with a count of what was skipped
+function logLimited(key, msg) {      // Ek hi shikayat baar baar nahi. 5 second mein ek baar bolo, bas.
     const now = Date.now();
     if (lastLogAt[key] !== undefined && now - lastLogAt[key] < LOG_INTERVAL_MS) { suppressed[key] = (suppressed[key] || 0) + 1; return; }
     const extra = suppressed[key] ? ` (+${suppressed[key]} similar suppressed)` : "";
@@ -113,7 +104,7 @@ function settingOn(v, fallback) {
 function keycapSyncWanted() { return settingOn(typeof keycapSync === "undefined" ? undefined : keycapSync, true); }
 function vividWanted() { return typeof keycapColour === "undefined" || String(keycapColour) !== COLOUR_AVERAGE; }
 
-// ---------- packets ----------
+// ---------- Tiffin packing department ---------- packets ----------
 function buildModePacket(b1to7) {
     const p = new Array(64).fill(0);
     p[0] = 0x07; for (let i = 0; i < 7; i++) p[1 + i] = b1to7[i] & 0xFF; p[8] = ck(p, 8);
@@ -132,8 +123,7 @@ function buildSidePacket(rgb) {
     return p;
 }
 
-// ---------- keycap mode bookkeeping ----------
-// Reads the current keycap mode (0x87) so it can be restored when sync stops. Returns bytes 1..7 or null.
+// ---------- Purani yaadein department ----------
 // Purani light ka naam note kar lo, warna baad mein "kahan rakha tha?" hoga.
 function readKeycapMode() {
     try {
@@ -142,7 +132,7 @@ function readKeycapMode() {
         if (typeof device.pause === "function") device.pause(15);
         const r = device.get_report([0x00], 65);
         if (!r || typeof r.length !== "number") return null;
-        const off = r[0] === 0x87 ? 0 : (r[1] === 0x87 ? 1 : -1);   // tolerate the report-ID byte being present or stripped
+        const off = r[0] === 0x87 ? 0 : (r[1] === 0x87 ? 1 : -1);   // Reply kabhi ek kadam aage aata hai. Adjust kar lo bhai.
         if (off < 0 || r.length < off + 8) { log(`0x87 reply not recognised: ${Array.prototype.slice.call(r, 0, 9).join(",")}`); return null; }
         return Array.prototype.slice.call(r, off + 1, off + 8).map(b => b & 0xFF);
     } catch (e) { log(`Reading keycap mode failed: ${String(e)}`); return null; }
@@ -166,7 +156,7 @@ function leaveLive() {
     else log("Keycap sync off; no saved mode to restore (keycaps keep the last colour).");
 }
 
-// ---------- keycap colour ----------
+// ---------- Rang barse department ---------- keycap colour ----------
 // 108 keys ka election: jo sabse chamkeela, wahi pradhan mantri.
 function keycapRgb() {
     if (vividWanted()) {
@@ -174,10 +164,10 @@ function keycapRgb() {
         for (let i = 0; i < KEYCAP_COUNT; i++) {
             const c = getCanvasRgb(ledPositions[i][0], ledPositions[i][1]);
             const mx = Math.max(c[0], c[1], c[2]), mn = Math.min(c[0], c[1], c[2]);
-            const score = (mx - mn) * mx;                      // saturation x brightness
+            const score = (mx - mn) * mx;                      // Kitna rangeela x kitna chamkeela = kitne vote mile.
             if (score > bestScore) { bestScore = score; best = c; }
         }
-        if (bestScore > 0) return best;                        // greys/black: fall through to the average
+        if (bestScore > 0) return best;                        // Sab grey ya kaale? Toh gathbandhan sarkar, average nikaalo.
     }
     let r = 0, g = 0, b = 0;
     for (let i = 0; i < KEYCAP_COUNT; i++) {
@@ -194,7 +184,7 @@ function renderKeycaps(now) {
     if (trySend(buildKeycapColourPacket(rgb), "keycap")) { lastKeyRgb = rgb; lastKeySentAt = now; }
 }
 
-// ---------- side lights (unchanged logic) ----------
+// ---------- Side hero department ---------- side lights (unchanged logic) ----------
 // Side lights: left aur right ka samjhauta, beech ka rang final.
 function sideCanvasRgb() {
     const l = getCanvasRgb(ledPositions[LEFT_SIDE_INDEX][0], 6);
@@ -228,8 +218,8 @@ export function Render() {
     if (liveActive) renderKeycaps(now);
 }
 
-// Always hand the keycaps back to the keyboard's own mode, also on suspend: after resume SignalRGB calls Initialize
-// again, and a keyboard left in mode 21 would leave no mode to restore on the next exit.
+// Jaate jaate purani light wapas karo, laptop sone jaaye tab bhi. Udhaar rakhna buri baat hai.
+// Mode 21 mein chhod diya toh agli baar yaad hi nahi rahega ki wapas kya karna tha.
 export function Shutdown(SystemSuspending) {
     leaveLive();
     log(`Shutdown${SystemSuspending ? " (system suspend)" : ""}.`);
