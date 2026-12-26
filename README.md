@@ -2,7 +2,7 @@
 
 ![Epomaker SignalRGB Jugaad](assets/banner.gif)
 
-**SignalRGB plugins for Epomaker keyboards, made by [Techwalatalks](https://github.com/SOHAM222YT).**
+**SignalRGB plugins for Epomaker keyboards, made by [Techwalatalks](https://techwalatalks.com).**
 
 *Jugaad (noun): a clever fix made from whatever is lying around. See also: this entire repo.*
 
