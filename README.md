@@ -53,6 +53,8 @@ The screen only understands 24-hour time, so the script politely lies to it. The
 
 ## Install a plugin
 
+![Five animated steps: download the ZIP, extract it, copy your keyboard's folder, plug in the USB cable, fully restart SignalRGB](assets/install.gif)
+
 1. Download this repo with **Code > Download ZIP** and extract it.
 2. Copy the folder for your keyboard into `Documents\WhirlwindFX\Plugins`.
 3. Connect the keyboard with its USB cable. Bluetooth and 2.4 GHz won't work.
