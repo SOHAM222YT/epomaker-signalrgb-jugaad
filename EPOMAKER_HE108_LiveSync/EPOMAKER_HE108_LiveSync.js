@@ -104,7 +104,7 @@ function settingOn(v, fallback) {
 function keycapSyncWanted() { return settingOn(typeof keycapSync === "undefined" ? undefined : keycapSync, true); }
 function vividWanted() { return typeof keycapColour === "undefined" || String(keycapColour) !== COLOUR_AVERAGE; }
 
-// ---------- Tiffin packing department ---------- packets ----------
+// ---------- Tiffin packing department ----------
 function buildModePacket(b1to7) {
     const p = new Array(64).fill(0);
     p[0] = 0x07; for (let i = 0; i < 7; i++) p[1 + i] = b1to7[i] & 0xFF; p[8] = ck(p, 8);
@@ -156,7 +156,7 @@ function leaveLive() {
     else log("Keycap sync off; no saved mode to restore (keycaps keep the last colour).");
 }
 
-// ---------- Rang barse department ---------- keycap colour ----------
+// ---------- Rang barse department ----------
 // 108 keys ka election: jo sabse chamkeela, wahi pradhan mantri.
 function keycapRgb() {
     if (vividWanted()) {
@@ -184,7 +184,7 @@ function renderKeycaps(now) {
     if (trySend(buildKeycapColourPacket(rgb), "keycap")) { lastKeyRgb = rgb; lastKeySentAt = now; }
 }
 
-// ---------- Side hero department ---------- side lights (unchanged logic) ----------
+// ---------- Side hero department ----------
 // Side lights: left aur right ka samjhauta, beech ka rang final.
 function sideCanvasRgb() {
     const l = getCanvasRgb(ledPositions[LEFT_SIDE_INDEX][0], 6);

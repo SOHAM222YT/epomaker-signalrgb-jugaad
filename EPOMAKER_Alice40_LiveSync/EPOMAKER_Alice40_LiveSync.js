@@ -35,7 +35,7 @@ export function ControllableParameters() {
 // Keyboard ke chaar remote button. Per-key wala button Epomaker ghar pe bhool gaya.
 const BRIGHTNESS = 1, EFFECT = 2, SPEED = 3, COLOUR = 4;
 const GRADIENT_LEFT_RIGHT = 4;
-const MIN_SPREAD = 24; // about two thirds of the rainbow across the keyboard
+const MIN_SPREAD = 24; // Poora rainbow nahi, do-tihai. Diet pe hai.
 const FRAME_MS = 30, KEEPALIVE_MS = 2000;
 let saved = {}, sent = {}, lastFrame = 0, lastKeepalive = 0;
 
@@ -54,7 +54,7 @@ function readSetting(id) {
 	for (let i = 0; i < 2; i++) if (r[i] === 0x08 && r[i + 1] === 3 && r[i + 2] === id) return r.slice(i + 3, i + 5);
 	return null;
 }
-// 0x07 changes the live setting only; 0x09 (save to flash) is never sent.
+// 0x07 = kiraye pe light, 0x09 = pakka makaan (memory mein save). Hum kirayedar hi theek hain.
 function set(id, a, b) {
 	const key = `${a},${b}`;
 	if (sent[id] === key) return;
@@ -70,7 +70,7 @@ function toHsv(c) {
 	return [((h * 256 / 6) + 256) % 256, max ? d / max : 0, max / 255];
 }
 // Per-key nahi mila toh kya hua? Gradient ka jugaad hai na!
-// The firmware draws hue = base + spread * x / 32, with x from 0 to 224. Find the base and spread closest to the canvas.
+// Firmware ka formula: hue = base + spread * x / 32, x 0 se 224 tak. Effect se sabse milti-julti jodi dhoondo, bilkul rishta.com.
 function fit(cols, minSpread, maxSpread) {
 	let best = { score: -1, base: 0, spread: minSpread };
 	for (let spread = minSpread; spread <= maxSpread; spread++) {
@@ -98,7 +98,7 @@ export function Initialize() {
 	device.setImageFromBase64(ALICE40_IMAGE);
 	saved = {}; sent = {}; lastFrame = 0; lastKeepalive = Date.now();
 	[EFFECT, COLOUR, SPEED, BRIGHTNESS].forEach(id => { saved[id] = readSetting(id); });
-	// Still on our own effect after a reload: the original is gone, so go back to the effect the keyboard had at first.
+	// Reload ke baad apni hi light dikhi? Asli wali kho gayi, toh pehle din wali laga do.
 	if (!saved[EFFECT] || saved[EFFECT][0] === GRADIENT_LEFT_RIGHT) saved = { [EFFECT]: [13, 0], [COLOUR]: [0, 255], [SPEED]: [120, 0], [BRIGHTNESS]: [255, 0] };
 	log(`Live sync on. Effect ${saved[EFFECT] ? saved[EFFECT][0] : "unknown"} will be restored on exit.`);
 }
