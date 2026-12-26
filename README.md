@@ -9,7 +9,10 @@
 </div>
 
 > [!IMPORTANT]
-> **This is not an official plugin.** It is an independent, fan-made project. It is not made, approved or supported by Epomaker, AULA or SignalRGB. If something goes wrong, please [open an issue here](https://github.com/SOHAM222YT/epomaker-signalrgb-jugaad/issues) and leave their support teams in peace.
+> **This is not an official plugin.** It is a personal project by Techwalatalks. It is not made, approved or supported by Epomaker, AULA or SignalRGB. If something goes wrong, please [open an issue here](https://github.com/SOHAM222YT/epomaker-signalrgb-jugaad/issues) and leave their support teams in peace.
+
+> [!NOTE]
+> **Disclosure:** Epomaker gave me the HE60, HE108 and Alice40 for review. The AULA F75 Max did not come from them, and I have no connection with AULA.
 
 ## What's inside
 
@@ -82,7 +85,7 @@ These tools don't flash firmware. The plugins only send live lighting commands a
 
 ## Thank you
 
-- **Epomaker**, for making this possible by building the keyboards, publishing QMK source code for many of their boards, and putting this many LEDs within reach of people like us.
+- **Epomaker**, for making this possible by sending me the HE60, HE108 and Alice40 for review, publishing QMK source code for many of their boards, and putting this many LEDs within reach of people like us.
 - [c0deJedi/aula-f75](https://github.com/c0deJedi/aula-f75) and [VitalyArt/Aula-F75-Max-Driver](https://github.com/VitalyArt/Aula-F75-Max-Driver), for working out how the F75 Max clock is set.
 - [SignalRGB](https://signalrgb.com), for supporting custom plugins.
 
