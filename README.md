@@ -18,4 +18,4 @@ The HE108 ignored every live per-key command tested on firmware 0x0504, so all i
 
 If the HE60's or HE108's lights fight with SignalRGB, close the EPOMAKER Driver and its background service (`iot_manager_rs.exe`).
 
-The HE60 and Alice40 code comments are in Hinglish. Chai ke saath padhein.
+The code has funny Hinglish comments. Chai ke saath padhein.
