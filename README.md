@@ -1,38 +1,95 @@
-# Epomaker SignalRGB Jugaad
+<div align="center">
 
-Unofficial SignalRGB plugins for Epomaker keyboards, by Techwalatalks. Thanks to Epomaker.
+![Epomaker SignalRGB Jugaad](assets/banner.gif)
 
-| Keyboard | USB ID | What works |
-|---|---|---|
-| HE60 | `39AB:9016` | Live per-key sync |
-| HE108 | `3151:5030` | Live one-colour sync for the keys, plus a separate colour for the side lights |
-| Alice40 | `36B0:3128` | Live left-to-right gradient or one colour |
+**SignalRGB plugins for Epomaker keyboards, made by [Techwalatalks](https://github.com/SOHAM222YT).**
 
-The HE108 ignored every live per-key command tested on firmware 0x0504, so all its keys share one colour. The Alice40's stock firmware has no per-key control, so ripples and single-key effects won't show properly on it.
+*Jugaad (noun): a clever fix made from whatever is lying around. See also: this entire repo.*
 
-## Install
+</div>
 
-1. Copy the plugin folder you need into `Documents\WhirlwindFX\Plugins`.
-2. Connect the keyboard with its USB cable.
-3. Fully quit SignalRGB from the tray icon and open it again.
+> [!IMPORTANT]
+> **This is not an official plugin.** It is an independent, fan-made project. It is not made, approved or supported by Epomaker, AULA or SignalRGB. If something goes wrong, please [open an issue here](https://github.com/SOHAM222YT/epomaker-signalrgb-jugaad/issues) and leave their support teams in peace.
 
-If the HE60's or HE108's lights fight with SignalRGB, close the EPOMAKER Driver and its background service (`iot_manager_rs.exe`).
+## What's inside
 
-## Bonus: 12-hour clock for the AULA F75 Max
+| Device | USB ID | What you get | Status |
+|---|---|---|---|
+| **HE60** | `39AB:9016` | Live per-key RGB | Works on the real keyboard |
+| **HE108** | `3151:5030` | One live colour for all keys, plus one for the side lights | Works on the real keyboard |
+| **Alice40** | `36B0:3128` | Live left-to-right gradient, or one colour | New, feedback welcome |
+| **AULA F75 Max** | `0C45:800A` | 12-hour clock script, no SignalRGB needed | Keyboard accepts it, afternoon display not confirmed yet |
 
-The F75 Max screen only has a 24-hour clock. This script sends it 12-hour time instead, so 15:00 shows as 3:00. There is no AM/PM.
+*The GIFs below are illustrations, not recordings.*
 
-You need Windows, Python 3 and the USB-C cable (USB ID `0C45:800A`). It doesn't use SignalRGB.
+### HE60: the show-off
+
+![Illustration of every HE60 key showing its own colour](assets/he60.gif)
+
+Every key gets its own colour, about 30 times a second. It knows it's the favourite.
+
+### HE108: the team player
+
+![Illustration of the HE108 with one colour on all keys and another on the sides](assets/he108.gif)
+
+108 keys, one colour, zero arguments. It ignored every live per-key command we tried on firmware 0x0504. The side lights get their own colour, because someone had to be different.
+
+### Alice40: the smooth talker
+
+![Illustration of a rainbow gradient moving across the Alice40](assets/alice40.gif)
+
+The stock firmware has no per-key control, so the plugin steers a built-in gradient to follow your effect. Rainbows look great. Ripples and single-key effects do not. We don't talk about ripples.
+
+By default it always spreads several colours across the keys, even if your effect has only one. Change **Key colours** in the device settings if you'd rather match the effect or use a single colour.
+
+### AULA F75 Max: the clock that hates maths
+
+![Illustration of a keyboard screen changing from 15:04 to 3:04](assets/f75max-clock.gif)
+
+The screen only understands 24-hour time, so the script politely lies to it. There is no AM/PM, so please look out of a window.
+
+## Install a plugin
+
+1. Download this repo with **Code > Download ZIP** and extract it.
+2. Copy the folder for your keyboard into `Documents\WhirlwindFX\Plugins`.
+3. Connect the keyboard with its USB cable. Bluetooth and 2.4 GHz won't work.
+4. Fully quit SignalRGB from the tray icon, then open it again.
+5. Pick an effect and tell everyone you're being productive.
+
+## Use the F75 Max clock
+
+You need Windows, Python 3 and the USB-C cable. Run these from the repo folder:
 
 ```
-python F75_Max_12h_Clock/f75max_clock12.py          # keep it on 12-hour time, Ctrl+C to stop
+python F75_Max_12h_Clock/f75max_clock12.py          # keep 12-hour time, Ctrl+C to stop
 python F75_Max_12h_Clock/f75max_clock12.py --once   # set it once
 ```
 
-Keep it running, because the keyboard goes past 12 to 13:00 by itself until the next hourly sync. The time and date come from your PC.
+Leave it running for the best result. The keyboard still counts in 24-hour time and will happily walk from 12:59 to 13:00 without supervision.
 
-Protocol details from [c0deJedi/aula-f75](https://github.com/c0deJedi/aula-f75) and [VitalyArt/Aula-F75-Max-Driver](https://github.com/VitalyArt/Aula-F75-Max-Driver).
+## Troubleshooting
 
----
+| Problem | Try this |
+|---|---|
+| Keyboard isn't in SignalRGB | Check the cable and the plugin folder, then fully restart SignalRGB |
+| HE60 or HE108 lights flicker or fight | Close the EPOMAKER Driver and end `iot_manager_rs.exe` in Task Manager |
+| Everything on the HE108 is one colour | Working as intended. Sorry. |
+| Code comments make no sense | They're in Hinglish. Chai helps. |
 
-The plugin code has funny Hinglish comments. Chai ke saath padhein.
+## Is it safe?
+
+These tools don't flash firmware. The plugins only send live lighting commands and don't save anything to the keyboard. The clock script only sets the keyboard's date and time. You still use them at your own risk.
+
+## Thank you
+
+- **Epomaker**, for making this possible by building the keyboards, publishing QMK source code for many of their boards, and putting this many LEDs within reach of people like us.
+- [c0deJedi/aula-f75](https://github.com/c0deJedi/aula-f75) and [VitalyArt/Aula-F75-Max-Driver](https://github.com/VitalyArt/Aula-F75-Max-Driver), for working out how the F75 Max clock is set.
+- [SignalRGB](https://signalrgb.com), for supporting custom plugins.
+
+<div align="center">
+
+Epomaker, AULA and SignalRGB names belong to their owners. Thanking them here doesn't mean they endorse this.
+
+**Made with jugaad and far too much chai.** ☕
+
+</div>
