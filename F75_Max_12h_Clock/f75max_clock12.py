@@ -13,12 +13,13 @@ import sys
 import time
 from ctypes import wintypes as W
 
+# Aadhaar card: isi number se F75 Max ko bheed mein pehchaante hain.
 DEVICE = "vid_0c45&pid_800a"
 COMMAND_PAGE = 0xFF13
-POLL_SECONDS = 5
+POLL_SECONDS = 5  # Har 5 second mein jhaank lo, bilkul padosi aunty jaise.
 
 
-# ---------- packets ----------
+# ---------- Tiffin packing department ----------
 def command(second, b8=0):
     p = bytearray(64)
     p[0], p[1], p[8] = 0x04, second, b8
@@ -26,15 +27,16 @@ def command(second, b8=0):
 
 
 def time_payload(now):
+    # Asli jugaad: 15 baje ko 3 bana do. Keyboard ko pata bhi nahi chalega.
     p = bytearray(64)
     p[0:4] = bytes([0x00, 0x01, 0x5A, now.year - 2000])
     p[4:9] = bytes([now.month, now.day, now.hour % 12 or 12, now.minute, now.second])
-    p[10] = now.isoweekday() % 7  # Sunday = 0
+    p[10] = now.isoweekday() % 7  # Sunday = 0, kyunki chhutti ka koi number nahi hota.
     p[62:64] = b"\xaa\x55"
     return p
 
 
-# ---------- Windows HID ----------
+# ---------- Windows ka sarkari daftar: form bharo, line mein lago ----------
 class GUID(C.Structure):
     _fields_ = [("a", W.DWORD), ("b", W.WORD), ("c", W.WORD), ("d", C.c_ubyte * 8)]
 
@@ -71,7 +73,7 @@ for _call in (hid.HidD_SetFeature, hid.HidD_GetFeature):
 def hid_paths():
     guid, item = GUID(), Interface(size=C.sizeof(Interface))
     hid.HidD_GetHidGuid(C.byref(guid))
-    devices = setupapi.SetupDiGetClassDevsW(C.byref(guid), None, None, 0x12)  # present + interfaces
+    devices = setupapi.SetupDiGetClassDevsW(C.byref(guid), None, None, 0x12)  # Sirf jo haazir hain. Absent walon ki proxy nahi chalegi.
     found, index = [], 0
     while setupapi.SetupDiEnumDeviceInterfaces(devices, None, C.byref(guid), index, C.byref(item)):
         index += 1
@@ -86,6 +88,7 @@ def hid_paths():
 
 
 def open_keyboard():
+    # Rishta dhoondo: naam mile, page mile, tabhi baat aage badhegi.
     for path in hid_paths():
         if DEVICE not in path.lower():
             continue
@@ -103,7 +106,7 @@ def open_keyboard():
 
 
 def exchange(handle, packet, ack=True):
-    time.sleep(0.035)  # the keyboard needs ~35 ms before each step
+    time.sleep(0.035)  # Keyboard ko har step se pehle 35 ms ka chai break chahiye.
     if not hid.HidD_SetFeature(handle, (C.c_ubyte * 65)(0, *packet), 65):
         raise OSError(f"sending failed (Windows error {C.get_last_error()})")
     time.sleep(0.035)
@@ -115,6 +118,7 @@ def exchange(handle, packet, ack=True):
 
 
 def sync(handle):
+    # Chaar step: namaste, kaam batao, time do, dhanyavaad.
     exchange(handle, command(0x18))
     exchange(handle, command(0x28, b8=0x01))
     now = datetime.datetime.now()
@@ -123,7 +127,7 @@ def sync(handle):
     print(f"Clock set to {now:%I:%M:%S} ({now:%H:%M})", flush=True)
 
 
-# ---------- main ----------
+# ---------- Picture abhi baaki hai mere dost ----------
 def try_sync():
     """True if set, False if the sync failed, None if the keyboard is not on the cable."""
     handle = open_keyboard()
@@ -140,21 +144,23 @@ def try_sync():
 
 
 def run():
+    # Night shift ka chowkidar: har ghante ghanti bajata hai. Jaagte raho!
     print("Keeping the F75 Max on 12-hour time. Press Ctrl+C to stop.", flush=True)
     synced_hour = None
     while True:
         now = datetime.datetime.now()
         hour = (now.date(), now.hour)
         if not any(DEVICE in path.lower() for path in hid_paths()):
-            synced_hour = None  # sync again as soon as it is plugged back in
+            synced_hour = None  # Cable nikli? Wapas lagte hi phir se time set karenge.
         elif hour != synced_hour and try_sync():
             synced_hour = hour
         time.sleep(POLL_SECONDS)
 
 
 def selftest():
+    # Board exam: bina keyboard ke bhi paas hona zaroori hai.
     for hour, shown in {0: 12, 1: 1, 11: 11, 12: 12, 13: 1, 15: 3, 23: 11}.items():
-        p = time_payload(datetime.datetime(2026, 12, 27, hour, 4, 5))  # a Sunday
+        p = time_payload(datetime.datetime(2026, 12, 27, hour, 4, 5))  # Sunday hai, phir bhi kaam kar rahe hain.
         assert bytes(p[:11]) == bytes([0, 1, 0x5A, 26, 12, 27, shown, 4, 5, 0, 0]), hour
         assert len(p) == 64 and p[62:] == b"\xaa\x55"
     assert bytes(command(0x28, 1)[:9]) == b"\x04\x28\0\0\0\0\0\0\x01"
